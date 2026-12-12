@@ -88,5 +88,186 @@
     "reviews": [
       { "author": "Diego", "title": "Epic ending", "rating": 5, "text": "A great way to close the whole saga." }
     ]
+  },
+
+      {
+    "title": "El caballero oscuro",
+    "frontpage": "/uploads/dark_knight.jpg",
+    "genre": "Action",
+    "duration": 152,
+    "year": "2008-07-18",
+    "ageRating": "PG-13",
+    "director": "Christopher Nolan",
+    "platforms": "Max, Netflix",
+    "cast": "Christian Bale, Heath Ledger, Aaron Eckhart",
+    "synopsis": "Batman faces the Joker, a criminal mastermind who plunges Gotham City into chaos.",
+    "reviews": [
+      { "author": "Sergio", "title": "Legendary villain", "rating": 5, "text": "The Joker steals every scene he is in." }
+    ]
+  },
+  {
+    "title": "Mad Max: Furia en la carretera",
+    "frontpage": "/uploads/mad_max.jpg",
+    "genre": "Action",
+    "duration": 120,
+    "year": "2015-05-15",
+    "ageRating": "Restricted",
+    "director": "George Miller",
+    "platforms": "Max, Prime Video",
+    "cast": "Tom Hardy, Charlize Theron, Nicholas Hoult",
+    "synopsis": "In a desert wasteland, Max joins Furiosa to escape from a tyrant and his army.",
+    "reviews": [
+      { "author": "Laura", "title": "Non-stop action", "rating": 5, "text": "An incredible chase from start to finish." }
+    ]
+  },
+  {
+    "title": "John Wick (Otro día para matar)",
+    "frontpage": "/uploads/john_wick.jpg",
+    "genre": "Action",
+    "duration": 101,
+    "year": "2014-10-24",
+    "ageRating": "Restricted",
+    "director": "Chad Stahelski",
+    "platforms": "Prime Video, Movistar+",
+    "cast": "Keanu Reeves, Michael Nyqvist, Alfie Allen",
+    "synopsis": "A retired hitman returns to the criminal underworld to take revenge on those who wronged him.",
+    "reviews": [
+      { "author": "Raul", "title": "Great choreography", "rating": 4, "text": "The fight scenes are really well made." }
+    ]
+  },
+  {
+    "title": "Supersalidos",
+    "frontpage": "/uploads/superbad.jpg",
+    "genre": "Comedy",
+    "duration": 113,
+    "year": "2007-08-17",
+    "ageRating": "Restricted",
+    "director": "Greg Mottola",
+    "platforms": "Netflix, Movistar+",
+    "cast": "Jonah Hill, Michael Cera, Christopher Mintz-Plasse",
+    "synopsis": "Two high school friends try to enjoy one last big party before going to different colleges.",
+    "reviews": [
+      { "author": "Irene", "title": "Very funny", "rating": 4, "text": "I could not stop laughing with McLovin." }
+    ]
+  },
+  {
+    "title": "El gran hotel Budapest",
+    "frontpage": "/uploads/budapest_hotel.jpg",
+    "genre": "Comedy",
+    "duration": 99,
+    "year": "2014-03-07",
+    "ageRating": "Restricted",
+    "director": "Wes Anderson",
+    "platforms": "Disney+",
+    "cast": "Ralph Fiennes, Tony Revolori, Saoirse Ronan",
+    "synopsis": "A legendary concierge and his lobby boy get involved in the theft of a priceless painting.",
+    "reviews": [
+      { "author": "Nuria", "title": "A visual treat", "rating": 5, "text": "Every shot looks like a painting." }
+    ]
+  },
+  {
+    "title": "El diario de Noa",
+    "frontpage": "/uploads/notebook.jpg",
+    "genre": "Romance",
+    "duration": 123,
+    "year": "2004-06-25",
+    "ageRating": "PG-13",
+    "director": "Nick Cassavetes",
+    "platforms": "Netflix, Max",
+    "cast": "Ryan Gosling, Rachel McAdams, James Garner",
+    "synopsis": "A young couple from different social classes fall in love during one summer in the 1940s.",
+    "reviews": [
+      { "author": "Sara", "title": "Bring tissues", "rating": 4, "text": "A very emotional love story." }
+    ]
+  },
+  {
+    "title": "Orgullo y prejuicio",
+    "frontpage": "/uploads/pride_prejudice.jpg",
+    "genre": "Romance",
+    "duration": 129,
+    "year": "2005-11-11",
+    "ageRating": "Parental guidance",
+    "director": "Joe Wright",
+    "platforms": "Netflix, Prime Video",
+    "cast": "Keira Knightley, Matthew Macfadyen, Rosamund Pike",
+    "synopsis": "Elizabeth Bennet clashes with the proud Mr. Darcy while her family looks for suitable husbands.",
+    "reviews": [
+      { "author": "Alba", "title": "So elegant", "rating": 5, "text": "Wonderful acting and beautiful music." }
+    ]
+  },
+  {
+    "title": "Origen",
+    "frontpage": "/uploads/inception.jpg",
+    "genre": "Sci-fi",
+    "duration": 148,
+    "year": "2010-07-16",
+    "ageRating": "PG-13",
+    "director": "Christopher Nolan",
+    "platforms": "Max, Netflix",
+    "cast": "Leonardo DiCaprio, Joseph Gordon-Levitt, Elliot Page",
+    "synopsis": "A thief who steals secrets through dreams is asked to plant an idea in someone's mind.",
+    "reviews": [
+      { "author": "Javier", "title": "Mind blowing", "rating": 5, "text": "You need to watch it twice to get everything." }
+    ]
+  },
+  {
+    "title": "Matrix",
+    "frontpage": "/uploads/matrix.jpg",
+    "genre": "Sci-fi",
+    "duration": 136,
+    "year": "1999-03-31",
+    "ageRating": "Restricted",
+    "director": "Lana and Lilly Wachowski",
+    "platforms": "Max, Prime Video",
+    "cast": "Keanu Reeves, Laurence Fishburne, Carrie-Anne Moss",
+    "synopsis": "A hacker discovers that reality is a simulation and joins the rebellion against the machines.",
+    "reviews": [
+      { "author": "Hugo", "title": "Still amazing", "rating": 5, "text": "It changed science fiction films forever." }
+    ]
+  },
+  {
+    "title": "Dune: Parte dos",
+    "frontpage": "/uploads/dune_2.jpg",
+    "genre": "Sci-fi",
+    "duration": 166,
+    "year": "2024-03-01",
+    "ageRating": "PG-13",
+    "director": "Denis Villeneuve",
+    "platforms": "Max, Movistar+",
+    "cast": "Timothee Chalamet, Zendaya, Rebecca Ferguson",
+    "synopsis": "Paul Atreides joins the Fremen to take revenge on those who destroyed his family.",
+    "reviews": [
+      { "author": "Clara", "title": "Spectacular", "rating": 4, "text": "The desert scenes are breathtaking." }
+    ]
+  },
+  {
+    "title": "Expediente Warren: The Conjuring",
+    "frontpage": "/uploads/conjuring.jpg",
+    "genre": "Terror",
+    "duration": 112,
+    "year": "2013-07-19",
+    "ageRating": "Restricted",
+    "director": "James Wan",
+    "platforms": "Max, Netflix",
+    "cast": "Vera Farmiga, Patrick Wilson, Lili Taylor",
+    "synopsis": "Two paranormal investigators help a family terrorized by a dark presence in their farmhouse.",
+    "reviews": [
+      { "author": "Adrian", "title": "Terrifying", "rating": 4, "text": "I had to sleep with the lights on." }
+    ]
+  },
+  {
+    "title": "Déjame salir",
+    "frontpage": "/uploads/get_out.jpg",
+    "genre": "Terror",
+    "duration": 104,
+    "year": "2017-02-24",
+    "ageRating": "Restricted",
+    "director": "Jordan Peele",
+    "platforms": "Netflix, Movistar+",
+    "cast": "Daniel Kaluuya, Allison Williams, Bradley Whitford",
+    "synopsis": "A young man visits his girlfriend's family and uncovers a disturbing secret.",
+    "reviews": [
+      { "author": "Paula", "title": "Very clever", "rating": 5, "text": "Full of tension and surprising twists." }
+    ]
   }
 ]
