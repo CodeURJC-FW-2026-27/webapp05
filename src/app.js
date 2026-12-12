@@ -3,6 +3,7 @@ import mustacheExpress from 'mustache-express';
 import bodyParser from 'body-parser';
 
 import router from './router.js';
+import { loadData } from './load_data.js';
 
 const app = express();
 
@@ -16,5 +17,7 @@ app.set('views', './views');
 app.use(bodyParser.urlencoded({ extended: true }));
 
 app.use('/', router);
+
+await loadData();
 
 app.listen(3000, () => console.log('Web ready in http://localhost:3000/'));

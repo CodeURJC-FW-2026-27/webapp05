@@ -1,0 +1,92 @@
+[
+  {
+    "title": "Smile 2",
+    "frontpage": "/uploads/001_m.jpg",
+    "genre": "Terror",
+    "duration": 127,
+    "year": "2024-10-18",
+    "ageRating": "NC-17",
+    "director": "Parker Finn",
+    "platforms": "Paramount+",
+    "cast": "Naomi Scott, Rosemarie DeWitt, Lukas Gage",
+    "synopsis": "A pop star, about to go on tour, starts experiencing terrifying and inexplicable events after a traumatic incident.",
+    "reviews": [
+      { "author": "Lucia", "title": "Really scary", "rating": 4, "text": "Great atmosphere and a brilliant lead performance." }
+    ]
+  },
+  {
+    "title": "Titanic",
+    "frontpage": "/uploads/002_m.jpg",
+    "genre": "Romance",
+    "duration": 195,
+    "year": "1997-12-19",
+    "ageRating": "PG-13",
+    "director": "James Cameron",
+    "platforms": "Disney+, Prime Video",
+    "cast": "Leonardo DiCaprio, Kate Winslet, Billy Zane",
+    "synopsis": "A young aristocrat falls in love with a poor artist aboard the ill-fated R.M.S. Titanic.",
+    "reviews": [
+      { "author": "Carlos", "title": "A classic", "rating": 5, "text": "It is long, but it is worth every minute." }
+    ]
+  },
+  {
+    "title": "Interstellar",
+    "frontpage": "/uploads/005_m.jpg",
+    "genre": "Sci-fi",
+    "duration": 169,
+    "year": "2014-11-07",
+    "ageRating": "PG-13",
+    "director": "Christopher Nolan",
+    "platforms": "Netflix, Prime Video",
+    "cast": "Matthew McConaughey, Anne Hathaway, Jessica Chastain",
+    "synopsis": "A team of explorers travels through a wormhole in space to ensure humanity's survival.",
+    "reviews": [
+      { "author": "Marta", "title": "Stunning", "rating": 5, "text": "The soundtrack and the visuals are amazing." }
+    ]
+  },
+  {
+    "title": "Lalaland",
+    "frontpage": "/uploads/581119.jpg",
+    "genre": "Romance",
+    "duration": 128,
+    "year": "2016-12-09",
+    "ageRating": "General audiences",
+    "director": "Damien Chazelle",
+    "platforms": "Netflix, Prime Video",
+    "cast": "Ryan Gosling, Emma Stone, John Legend",
+    "synopsis": "A jazz pianist and an aspiring actress fall in love while chasing their dreams in Los Angeles.",
+    "reviews": [
+      { "author": "Pablo", "title": "Beautiful music", "rating": 4, "text": "A lovely story with unforgettable songs." }
+    ]
+  },
+  {
+    "title": "Resacon En Las Vegas",
+    "frontpage": "/uploads/20028573.jpg",
+    "genre": "Comedy",
+    "duration": 100,
+    "year": "2009-06-05",
+    "ageRating": "NC-17",
+    "director": "Todd Phillips",
+    "platforms": "Max, Prime Video",
+    "cast": "Bradley Cooper, Ed Helms, Zach Galifianakis",
+    "synopsis": "Three friends wake up after a bachelor party in Las Vegas with no memory of the night and the groom missing.",
+    "reviews": [
+      { "author": "Elena", "title": "So funny", "rating": 4, "text": "Perfect to watch with friends on a Friday." }
+    ]
+  },
+  {
+    "title": "Avengers End Game",
+    "frontpage": "/uploads/MV5BMTc5MDE2ODcwNV5BMl5BanBnXkFtZTgwMzI2NzQ2NzM@._V1_FMjpg_UX1000_.jpg",
+    "genre": "Action",
+    "duration": 181,
+    "year": "2019-04-26",
+    "ageRating": "PG-13",
+    "director": "Anthony and Joe Russo",
+    "platforms": "Disney+",
+    "cast": "Robert Downey Jr., Chris Evans, Scarlett Johansson",
+    "synopsis": "The Avengers assemble once more to reverse the damage caused by Thanos.",
+    "reviews": [
+      { "author": "Diego", "title": "Epic ending", "rating": 5, "text": "A great way to close the whole saga." }
+    ]
+  }
+]

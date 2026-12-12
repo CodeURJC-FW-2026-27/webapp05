@@ -1,16 +1,11 @@
 import express from 'express';
-import { MongoClient, ObjectId } from 'mongodb';
+import { ObjectId } from 'mongodb';
+import { moviesCollection, reviewsCollection } from './database.js';
 import multer from 'multer';
 import path from 'path';
 
 const router = express.Router();
 export default router;
-
-const client = new MongoClient('mongodb://localhost:27017');
-
-const db = client.db('cinema');
-const moviesCollection = db.collection('movies');
-const reviewsCollection = db.collection('reviews');
 
 const storage = multer.diskStorage({
     destination: 'uploads/',
@@ -345,99 +340,11 @@ function buildPlatformsOptions(selected) {
     return { platformsOptions, noPlatforms: !selected };
 }
 
-
-
 //Returns the reviews of a movie with a "stars" string ready for the template
 async function getReviewsForMovie(movieId){
 const list = await reviewsCollection.find({movieId}).toArray();
 return list.map(review => ({...review, stars: '★'.repeat(review.rating)}));
 } 
-
-
-// Inserts sample movies only if the collection is empty
-async function loadMovies() {
-    if (await moviesCollection.countDocuments() > 0) return;
-
-    const movies = [
-        {
-            title: 'Smile 2',
-            frontpage: '/001_m.jpg',
-            genre: 'Terror',
-            duration: 127,
-            year: '2024-10-18',
-            ageRating: 'NC-17',
-            director: 'Parker Finn',
-            platforms: 'Paramount+',
-            cast: 'Naomi Scott, Rosemarie DeWitt, Lukas Gage',
-            synopsis: 'A pop star, about to go on tour, starts experiencing terrifying and inexplicable events after a traumatic incident.'
-        },
-        {
-            title: 'Titanic',
-            frontpage: '/002_m.jpg',
-            genre: 'Romance',
-            duration: 195,
-            year: '1997-12-19',
-            ageRating: 'PG-13',
-            director: 'James Cameron',
-            platforms: 'Disney+, Prime Video',
-            cast: 'Leonardo DiCaprio, Kate Winslet, Billy Zane',
-            synopsis: 'A young aristocrat falls in love with a poor artist aboard the ill-fated R.M.S. Titanic.'
-        },
-        {
-            title: 'Interstellar',
-            frontpage: '/005_m.jpg',
-            genre: 'Sci-fi',
-            duration: 169,
-            year: '2014-11-07',
-            ageRating: 'PG-13',
-            director: 'Christopher Nolan',
-            platforms: 'Netflix, Prime Video',
-            cast: 'Matthew McConaughey, Anne Hathaway, Jessica Chastain',
-            synopsis: 'A team of explorers travels through a wormhole in space to ensure humanity\'s survival.'
-        },
-        {
-            title: 'Lalaland',
-            frontpage: '/581119.jpg',
-            genre: 'Romance',
-            duration: 128,
-            year: '2016-12-09',
-            ageRating: 'General audiences',
-            director: 'Damien Chazelle',
-            platforms: 'Netflix, Prime Video',
-            cast: 'Ryan Gosling, Emma Stone, John Legend',
-            synopsis: 'A jazz pianist and an aspiring actress fall in love while chasing their dreams in Los Angeles.'
-        },
-        {
-            title: 'Resacon En Las Vegas',
-            frontpage: '/20028573.jpg',
-            genre: 'Comedy',
-            duration: 100,
-            year: '2009-06-05',
-            ageRating: 'NC-17',
-            director: 'Todd Phillips',
-            platforms: 'Max, Prime Video',
-            cast: 'Bradley Cooper, Ed Helms, Zach Galifianakis',
-            synopsis: 'Three friends wake up after a bachelor party in Las Vegas with no memory of the night and the groom missing.'
-        },
-        {
-            title: 'Avengers End Game',
-            frontpage: '/MV5BMTc5MDE2ODcwNV5BMl5BanBnXkFtZTgwMzI2NzQ2NzM@._V1_FMjpg_UX1000_.jpg',
-            genre: 'Action',
-            duration: 181,
-            year: '2019-04-26',
-            ageRating: 'PG-13',
-            director: 'Anthony and Joe Russo',
-            platforms: 'Disney+',
-            cast: 'Robert Downey Jr., Chris Evans, Scarlett Johansson',
-            synopsis: 'The Avengers assemble once more to reverse the damage caused by Thanos.'
-        },
-    ];
-
-    await moviesCollection.insertMany(movies);
-}
-
-await loadMovies();
-// Validates movie data and returns an array of errors
 function validateMovie(data) {
     const errors = [];
     const title = (data.movieTitle || '').trim();
