@@ -1,63 +1,33 @@
 {{> header}}
-        
-        <!-- Section-->
-        <section class="py-5">
-            <div class="container px-4 px-lg-5 mt-5">
-                <div class="d-flex justify-content-end mb-4">
-                <a href="/movie/new" class="btn btn-dark boton-rojo">Crear nuevo elemento</a> 
+
+<!-- Section-->
+<section class="py-5">
+    <div class="container px-4 px-lg-5 mt-5">
+        <div class="d-flex justify-content-end mb-4">
+            <a href="/movie/new" class="btn btn-dark boton-rojo">Crear nuevo elemento</a>
+        </div>
+
+        <div id="movie-grid" data-total-pages="{{totalPages}}"
+            class="row gx-4 gx-lg-5 row-cols-1 row-cols-md-2 row-cols-lg-3 justify-content-center">
+            {{> movie_cards}}
+
+            <!-- If the movie list is empty, display this message -->
+            {{^movies}}
+            <div class="col-12 text-center py-5">
+                <div class="alert alert-warning" role="alert">
+                    No movie has been found.
                 </div>
-                <div class="row gx-4 gx-lg-5 row-cols-1 row-cols-md-2 row-cols-lg-3 justify-content-center">
-  {{#movies}}
-    <div class="col mb-5">
-        <div class="card h-100">
-            <!-- Product image -->
-            <a href="/movie/{{_id}}">
-                <img class="card-img-top" src="{{frontpage}}" alt="{{title}}" />
-            </a>
-            <!-- Product details -->
-            <div class="card-body p-4">
-                <div class="text-center">
-                    <!-- Product name -->
-                    <h5 class="fw-bolder">{{title}}</h5>
-                </div>
+            </div>
+            {{/movies}}
+        </div>
+
+        <!-- Loading indicator -->
+        <div id="loading-spinner" class="text-center d-none">
+            <div class="spinner-border text-light" role="status">
+                <span class="visually-hidden">Cargando...</span>
             </div>
         </div>
     </div>
-                       {{/movies}}
-<!-- If the movie list is empty, display this message-->
-                    {{^movies}}
-<div class="col-12 text-center py-5">
-    <div class="alert alert-warning" role="alert">
-        No movie has been found.
-    </div>
-</div>
-{{/movies}}
-</div>
-
-<!-- Pagination -->
-{{#showPagination}}
-<nav class="d-flex justify-content-center align-items-center gap-3 mt-4">
-    {{#hasPrev}}
-        <a href="{{prevUrl}}" class="btn btn-dark boton-rojo">
-            <i class="bi bi-arrow-left"></i> Anterior
-        </a>
-    {{/hasPrev}}
-    {{^hasPrev}}
-        <button class="btn btn-dark" disabled><i class="bi bi-arrow-left"></i> Anterior</button>
-    {{/hasPrev}}
-
-    <span class="text-white">Página {{currentPage}} de {{totalPages}}</span>
-
-    {{#hasNext}}
-        <a href="{{nextUrl}}" class="btn btn-dark boton-rojo">
-            Siguiente <i class="bi bi-arrow-right"></i>
-        </a>
-    {{/hasNext}}
-    {{^hasNext}}
-        <button class="btn btn-dark" disabled>Siguiente <i class="bi bi-arrow-right"></i></button>
-    {{/hasNext}}
-</nav>
-{{/showPagination}}
-            </div>
-        </section>
-        {{> footer}}
+</section>
+<script src="/js/infinite_scroll.js"></script>
+{{> footer}}

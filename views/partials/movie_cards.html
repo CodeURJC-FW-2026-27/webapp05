@@ -1,0 +1,16 @@
+{{#movies}}
+<div class="col mb-5">
+    <div class="card h-100">
+        <!-- Product image -->
+        <a href="/movie/{{_id}}">
+            <img class="card-img-top" src="{{frontpage}}" alt="{{title}}" />
+        </a>
+        <!-- Product details -->
+        <div class="card-body p-4">
+            <div class="text-center">
+                <h5 class="fw-bolder">{{title}}</h5>
+            </div>
+        </div>
+    </div>
+</div>
+{{/movies}}

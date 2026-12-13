@@ -25,13 +25,10 @@ const upload = multer({
 
 const PAGE_SIZE = 6;
 
-// Render the index with pagination
-async function renderMovieList(res, filter, basePath, extraQuery, pageParam) {
-    const total = await moviesCollection.countDocuments(filter);
-    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-
-    let page = parseInt(pageParam) || 1;
-    page = Math.min(Math.max(page, 1), totalPages);
+// Renders the full index or, for AJAX requests, only the movie cards of one page
+async function renderMovieList(req, res, filter) {
+    const isPartial = req.query.partial === 'true';
+    const page = isPartial ? Math.max(parseInt(req.query.page) || 1, 1) : 1;
 
     const movies = await moviesCollection.find(filter)
         .sort({ _id: 1 })
@@ -39,49 +36,27 @@ async function renderMovieList(res, filter, basePath, extraQuery, pageParam) {
         .limit(PAGE_SIZE)
         .toArray();
 
-    const prefix = extraQuery ? `${basePath}?${extraQuery}&` : `${basePath}?`;
+    if (isPartial) return res.render('partials/movie_cards', { movies });
 
-    res.render('index', {
-        movies,
-        showPagination: totalPages > 1,
-        currentPage: page,
-        totalPages,
-        hasPrev: page > 1,
-        hasNext: page < totalPages,
-        prevUrl: `${prefix}page=${page - 1}`,
-        nextUrl: `${prefix}page=${page + 1}`
-    });
+    const total = await moviesCollection.countDocuments(filter);
+    res.render('index', { movies, totalPages: Math.ceil(total / PAGE_SIZE) });
 }
 
 router.get('/', async (req, res) => {
-    await renderMovieList(res, {}, '/', '', req.query.page);
+    await renderMovieList(req, res, {});
 });
 
-//Search bar
+// Search bar
 router.get('/search', async (req, res) => {
     const searchTerm = req.query.title || '';
     const safeTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    await renderMovieList(
-        res,
-        { title: { $regex: safeTerm, $options: 'i' } },
-        '/search',
-        `title=${encodeURIComponent(searchTerm)}`,
-        req.query.page
-    );
+    await renderMovieList(req, res, { title: { $regex: safeTerm, $options: 'i' } });
 });
 
-//Filter by genre
+// Filter by genre
 router.get('/genre/:genreName', async (req, res) => {
-    const genre = req.params.genreName;
-    await renderMovieList(
-        res,
-        { genre: genre },
-        `/genre/${encodeURIComponent(genre)}`,
-        '',
-        req.query.page
-    );
+    await renderMovieList(req, res, { genre: req.params.genreName });
 });
-
 // Form to create a new movie
 router.get('/movie/new', (req, res) => {
     res.render('new-item', {
