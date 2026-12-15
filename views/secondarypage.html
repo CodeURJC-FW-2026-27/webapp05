@@ -44,59 +44,91 @@
             </div>
             <hr class="my-5" />
             <!--Second Entity-->
-            <div class="row gx-4 gx-lg-5">
+            <div class="row gx-4 gx-lg-5" id="reviews-section" data-movie-id="{{movie._id}}">
               <div class="col-lg-8 offset-lg-2">
-                <h3 class="fw-bolder mb-4">Community Review</h3>
-                <div class="list-group mb-4">
-                   {{#reviews}} 
-                    <div class="list-group-item d-flex justify-content-between align-items-start p-3">
-                     <div class="ms-2 me-auto">
-                        <div class="fw-bold">{{title}}<span class="text-warning">{{stars}} </span></div>
-                        <div class="text-muted small mb-1">by {{author}}</div>
-                        {{text}} 
-                    </div>
-                    <div class="d-flex gap-1">
-                       <a class="btn btn-sm btn-outline-secondary" href="/movie/{{movieId}}/review/{{_id}}/edit">Edit</a>
-                         <form action="/movie/{{movieId}}/review/{{_id}}/delete" method="post">
-                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
-                        </form>
-                    </div>
+                <div class = "d-flex justify-content-between align-items-center mb-4">
+                  <h3 class="fw-bolder">Community Review</h3>
+                  <div id="reviews-spinner" class="spinner-border spinner-border-sm text-primary d-none" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
                 </div>
+                <div class="list-group mb-4" id="reviews-list">
+                   {{#reviews}} 
+                    <div class="list-group-item d-flex justify-content-between align-items-start p-3 review-item" data-review-id="{{_id}}" data-rating="{{rating}}">
+                     <div class="ms-2 me-auto review-content">
+                        <div class="fw-bold">
+                            <span class="review-title">{{title}}</span>
+                            <span class="text-warning ms-1 review-stars">{{stars}}</span>
+                        </div>
+                        <div class="text-muted small mb-1">by <span class="review-author">{{author}}</span></div>
+                        <div class="review-text">{{text}}</div> 
+                    </div>
+                    <div class="d-flex gap-1 review-actions">
+                        <button type="button" class="btn btn-sm btn-outline-secondary btn-edit-review">Edit</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger btn-delete-review">Delete</button>
+                    </div>
+                      
+                  </div>
                 {{/reviews}}
                 {{^reviews}}
-                <div class="list-group-item p-3 text-muted">No reviews yet. No seas el último en opinar, ¡sé el primero!</div>
+                <div class="list-group-item p-3 text-muted" id="no-reviews-msg">No reviews yet. Be the first to review this movie!</div>
                 {{/reviews}}
                 </div>
+              
+                
                 <!--Add Review Form-->
                 <div class="card bg-light p-4">
                     <h4 class="card-title mb-3">Add a Review</h4>
-                    <form action="/movie/{{movie._id}}/review" method="post">
+                    <form id="create-review-form" action="/movie/{{movie._id}}/review" method="post" novalidate>
                      <div class="mb-3">
                         <label for="reviewerName" class="form-label">Your Name</label>
-                        <input type="text" class="form-control" id="reviewerName" name="author" value="{{review.author}}" placeholder="Enter your name" required />
-                        </div>
+                        <input type="text" class="form-control" id="reviewerName" name="author" placeholder="Enter your name" required />
+                        <div class="invalid-feedback"></div>
+                     </div>
                         <div class="mb-3">
                         <label for="reviewTitle" class="form-label">Review Title</label>
-                        <input type="text" class="form-control" id="reviewTitle" name="title" maxlength="100" value="{{title}}" placeholder="Enter a title for your review" required />
+                        <input type="text" class="form-control" id="reviewTitle" name="title" maxlength="100" placeholder="Enter a title for your review" required />
+                        <div class="invalid-feedback"></div>
                         </div>
                         <div class="mb-3">
                         <label for="reviewRating" class="form-label">Your Rating</label>
                         <select class="form-select mb-2" id="reviewRating" name="rating" required>
-                            <option value="" disabled {{#noRating}} selected {{/noRating}}>Select a rating</option>
+                            <option value="" disabled selected>Select a rating</option>
                            {{#options}}
-                            <option value="{{value}}" {{#isSelected}} selected {{/isSelected}}>{{label}}</option>
+                            <option value="{{value}}">{{label}}</option>
                            {{/options}}
                         </select>
+                        <div class="invalid-feedback"></div>
                         </div>
                      <div class="mb-3">
                         <label for="reviewText" class="form-label">Your Review</label>
-                        <textarea class="form-control" id="reviewText" name="text" rows="3" minlength="10" maxlength="500" placeholder="Write your review here..." required>{{review.text}}</textarea>
+                        <textarea class="form-control" id="reviewText" name="text" rows="3" minlength="10" maxlength="500" placeholder="Write your review here..." required></textarea>
+                        <div class="invalid-feedback"></div>
                      </div>
-                        <button type="submit" class="btn btn-primary">Submit Review</button>
+                        <button type="submit" class="btn btn-primary" id="submit-review-btn">Submit Review</button>
                     </form>
                 </div>
               </div>
             </div>
-        </div>
+            </div>
+        
         </section>
+        <!-- Error Modal -->
+        <div class="modal fade" id="review-error-modal" tabindex="-1" aria-labelledby="reviewErrorModalLabel" aria-hidden="true">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title" id="reviewErrorModalLabel">Error</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body" id="review-error-message"></div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <script src="/js/reviews.js"></script>
+
        {{> footer}}
