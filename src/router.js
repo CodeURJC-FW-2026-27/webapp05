@@ -176,49 +176,131 @@ router.get('/movie/:movieId/review/:reviewId/edit', async (req, res) => {
         action: `/movie/${movie._id}/review/${review._id}` 
     });
 });
-
-//create and update review form
+// checks if is a AJAX request
+function isAjaxRequest(req) {
+    return req.get('X-Requested-With') === 'XMLHttpRequest' ||
+        (req.get('Accept') || '').includes('application/json');
+}
+// Create and update review (supports AJAX and standard requests)
 async function saveReview(req, res) {
-const movie = await loadMovie(req, res);
-if (!movie) return;
-const isEdit = Boolean(req.params.reviewId);
-const reviewId = isEdit ? parseId(req.params.reviewId) : null;
-const backUrl = isEdit ? `/movie/${movie._id}/review/${req.params.reviewId}/edit` : `/movie/${movie._id}`;
-const errors = await validatereview(req.body, movie._id, reviewId);
-if (errors.length > 0) {
-return renderError(res, errors.join(', '), backUrl, 'Go back');
+    try {
+        const movieId = parseId(req.params.movieId);
+        const movie = movieId && await moviesCollection.findOne({ _id: movieId });
+        if (!movie) {
+            if (isAjaxRequest(req)) {
+                return res.status(404).json({ ok: false, message: 'Movie not found' });
+            }
+            return renderError(res, 'Movie not found', '/', 'Go back to home');
+        }
 
-} 
-const data ={ 
- author: req.body.author.trim(),
-title:req.body.title.trim(),
-rating: Number(req.body.rating),
-text: req.body.text.trim(),
-} ;
-if (isEdit) {
-await reviewsCollection.updateOne({ _id: reviewId, movieId: movie._id }, { $set: data });
+        const isEdit = Boolean(req.params.reviewId);
+        const reviewId = isEdit ? parseId(req.params.reviewId) : null;
+        if (isEdit && !reviewId) {
+            if (isAjaxRequest(req)) {
+                return res.status(400).json({ ok: false, message: 'Invalid review ID' });
+            }
+            return renderError(res, 'Invalid review ID', `/movie/${movie._id}`, 'Go back to movie page');
+        }
 
+        const backUrl = isEdit
+            ? `/movie/${movie._id}/review/${req.params.reviewId}/edit`
+            : `/movie/${movie._id}`;
 
-} else {
-await reviewsCollection.insertOne({ ...data, movieId: movie._id , createdAt: new Date() });
+        const errors = await validatereview(req.body, movie._id, reviewId);
+        if (errors.length > 0) {
+            if (isAjaxRequest(req)) {
+                return res.status(400).json({
+                    ok: false,
+                    message: errors.join(', '),
+                    errors
+                });
+            }
+            return renderError(res, errors.join(', '), backUrl, 'Go back');
+        }
 
-} 
+        const data = {
+            author: (req.body.author || '').trim(),
+            title: (req.body.title || '').trim(),
+            rating: Number(req.body.rating),
+            text: (req.body.text || '').trim()
+        };
 
-renderMessage(res, isEdit ? 'Review updated' : 'Review created', `/movie/${movie._id}`, 'Go back to movie page');
+        if (isEdit) {
+            await reviewsCollection.updateOne(
+                { _id: reviewId, movieId: movie._id },
+                { $set: data }
+            );
+            const updatedReview = await reviewsCollection.findOne({ _id: reviewId, movieId: movie._id });
+            if (isAjaxRequest(req)) {
+                return res.json({
+                    ok: true,
+                    review: { ...updatedReview, stars: '★'.repeat(updatedReview.rating) }
+                });
+            }
+        } else {
+            const result = await reviewsCollection.insertOne({
+                ...data,
+                movieId: movie._id,
+                createdAt: new Date()
+            });
+            const createdReview = await reviewsCollection.findOne({ _id: result.insertedId });
+            if (isAjaxRequest(req)) {
+                return res.status(201).json({
+                    ok: true,
+                    review: { ...createdReview, stars: '★'.repeat(createdReview.rating) }
+                });
+            }
+        }
 
-} 
+        renderMessage(res, isEdit ? 'Review updated' : 'Review created', `/movie/${movie._id}`, 'Go back to movie page');
+    } catch (error) {
+        console.error('Error saving review:', error);
+        if (isAjaxRequest(req)) {
+            return res.status(500).json({ ok: false, message: 'Server error while saving review' });
+        }
+        return renderError(res, 'Error saving review', `/movie/${req.params.movieId}`, 'Go back');
+    }
+}
 
 router.post('/movie/:movieId/review', saveReview);
 router.post('/movie/:movieId/review/:reviewId', saveReview);
 
-//delete review
+// Delete review (supports AJAX and standard requests)
 router.post('/movie/:movieId/review/:reviewId/delete', async (req, res) => {
-const movie = await loadMovie(req, res);
-if(!movie) return;
+    try {
+        const movieId = parseId(req.params.movieId);
+        const movie = movieId && await moviesCollection.findOne({ _id: movieId });
+        if (!movie) {
+            if (isAjaxRequest(req)) {
+                return res.status(404).json({ ok: false, message: 'Movie not found' });
+            }
+            return renderError(res, 'Movie not found', '/', 'Go back to home');
+        }
 
-await reviewsCollection.deleteOne({ _id: parseId(req.params.reviewId), movieId: movie._id });
-renderMessage(res, 'Review deleted', `/movie/${movie._id}`, 'Go back to movie page');
+        const reviewId = parseId(req.params.reviewId);
+        if (!reviewId) {
+            if (isAjaxRequest(req)) {
+                return res.status(400).json({ ok: false, message: 'Invalid review ID' });
+            }
+            return renderError(res, 'Invalid review ID', `/movie/${movie._id}`, 'Go back to movie page');
+        }
 
+        const deleted = await reviewsCollection.deleteOne({ _id: reviewId, movieId: movie._id });
+        if (isAjaxRequest(req)) {
+            if (deleted.deletedCount === 0) {
+                return res.status(404).json({ ok: false, message: 'Review not found' });
+            }
+            return res.json({ ok: true, reviewId: req.params.reviewId });
+        }
+
+        renderMessage(res, 'Review deleted', `/movie/${movie._id}`, 'Go back to movie page');
+    } catch (error) {
+        console.error('Error deleting review:', error);
+        if (isAjaxRequest(req)) {
+            return res.status(500).json({ ok: false, message: 'Server error while deleting review' });
+        }
+        return renderError(res, 'Error deleting review', `/movie/${req.params.movieId}`, 'Go back');
+    }
 });
 
 //helper functions
