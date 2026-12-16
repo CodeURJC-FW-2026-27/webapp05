@@ -72,7 +72,7 @@ function validateMovieForm(form) {
         msg: 'Introduce a valid date between 1888 and 2100 ',
         valid: (val) => {
           const y = Number(val.slice(0, 4));
-          return hasValidDateFormat(val) && !Number.isNaN(Date.parse(val)) && y >= 1888 && y <= 2100;
+          return hasValidateFormat(val) && !Number.isNaN(Date.parse(val)) && y >= 1888 && y <= 2100;
         }
       },
      {
