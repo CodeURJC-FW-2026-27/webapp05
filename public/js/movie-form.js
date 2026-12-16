@@ -9,10 +9,7 @@ async function saveMovieAjax(event) {
     event.preventDefault();
 
     const form = event.currentTarget;
-    if (!form.checkValidity()) {
-        form.reportValidity();
-        return;
-    }
+    if (!validateMovieForm(form)) return;
     const submitBtn = document.getElementById('movie-submit-btn');
     const spinner = document.getElementById('movie-form-spinner');
     const formData = new FormData(form);
@@ -44,3 +41,82 @@ async function saveMovieAjax(event) {
     if (submitBtn) submitBtn.disabled = false;
        }
     }
+
+//Checks whether every character in a string is a digit(0-9)
+function areOnlyDigits(str) {
+  if(!str) return false;
+  return str.split('').every((char) => '0123456789'.includes(char));
+}
+//Checks whether a date string matches  YYYY-MM-DD
+function hasValidateFormat(dateStr) {
+  const parts = dateStr.split('-');
+  return parts.length === 3 &&
+  parts[0].length === 4 &&
+  parts[1].length === 2 &&
+  parts[2].length === 2 &&
+parts.every((part) => areOnlyDigits(part));
+}
+// Validates movie fields and displays Bootstrap error messages underneath
+function validateMovieForm(form) {
+    form.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
+    form.querySelectorAll('.invalid-feedback').forEach((el) => { el.textContent = ''; });
+
+    const rules = [
+      {
+        name: 'movieTitle',
+        msg: 'Title is mandatory(max 100 characters)',
+        valid: (val) => val.length > 0 && val.length <= 100
+      },
+      {
+        name: 'movieYear',
+        msg: 'Introduce a valid date between 1888 and 2100 ',
+        valid: (val) => {
+          const y = Number(val.slice(0, 4));
+          return hasValidDateFormat(val) && !Number.isNaN(Date.parse(val)) && y >= 1888 && y <= 2100;
+        }
+      },
+     {
+        name: 'ageRating',
+        msg: 'Select an age rating',
+        valid: (val) => Boolean(val)
+      },
+      {
+        name: 'genre',
+        msg: 'Select a genre',
+        valid: (val) => Boolean(val)
+      },
+      {
+        name: 'synopsis',
+        msg: 'The synopsis must have between 10 and 1000 characters',
+        valid: (val) => val.length >= 10 && val.length <= 1000
+      },
+      {
+        name: 'duration',
+        msg: 'The duration must be a number between 1 and 600',
+        valid: (val) => Number.isInteger(Number(val)) && Number(val) >= 1 && Number(val) <= 600
+      },
+      {
+        name: 'director',
+        msg: 'Director is mandatory(max 100 characters)',
+        valid: (val) => val.length > 0 && val.length <= 100
+      },
+      {
+        name: 'cast',
+        msg: 'Cast is mandatory(max 500 characters)',
+        valid: (val) => val.length > 0 && val.length <= 500
+      },
+    ];
+
+    let isValid = true;
+    for (const rule of rules) {
+      const field = form[rule.name];
+      const value = (field?.value || '').trim();
+      if (!rule.valid(value)) {
+        field?.classList.add('is-invalid');
+        const feedback = field?.closest('.mb-3')?.querySelector('.invalid-feedback');
+        if (feedback) feedback.textContent = rule.msg;
+        isValid = false;
+      }
+    }
+    return isValid;
+  }
