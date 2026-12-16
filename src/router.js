@@ -72,12 +72,22 @@ router.get('/movie/new', (req, res) => {
 
 // Delete movie (Main Entity)
 router.post('/movie/:id/delete', async (req, res) => {
-    const movieId = parseId(req.params.id);
-    if (!movieId) return renderError(res, 'Invalid movie ID', '/', 'Return to main page');
+const movieId = parseId(req.params.id);
+if(!movieId) {
+    if (isAjaxRequest(req)) return res.status(400).json({ ok: false, message: 'Invalid ID'});
+    return renderError(res, 'Invalid movie ID',  '/', 'Return to main page');
+}
 
-    await reviewsCollection.deleteMany({ movieId: movieId });
-    await moviesCollection.deleteOne({ _id: movieId });
-    renderMessage(res, 'Movie deleted succesfully', '/', 'Return to main page');
+const deletedMovie = await moviesCollection.deleteOne({ _id: movieId });
+if (deletedMovie.deletedCount === 0) {
+    if (isAjaxRequest(req)) return res.status(404).json({ ok: false, message: 'Movie not found' });
+    return renderError(res, 'Movie not found', '/', 'Return to main page');
+}
+
+await reviewsCollection.deleteMany({ movieId: movieId });
+if (isAjaxRequest(req)) return res.json({ ok: true, redirectUrl: '/' });
+renderMessage(res, 'Movie deleted succesfully', '/', 'Return to main page');
+
 });
 
 //Edit Movie (Main Entity)
@@ -115,14 +125,18 @@ router.get('/movie/:id/image', async (req, res) => {
 async function saveMovie(req, res) {
     const isEdit = Boolean(req.params.id);
     const movieId = isEdit ? parseId(req.params.id) : null;
-    const backUrl = isEdit ? `/movie/${req.params.id}` : `/`;
+    if (isEdit && !movieId) {
+        if (isAjaxRequest(req)) return res.status(400).json({ ok: false, message: 'Invalid movie ID.' });
+        return renderError(res, 'Invalid movie ID', '/', 'Return to main page');
+    }
+
     const errors = validateMovie(req.body);
     if (errors.length > 0) {
+        if (isAjaxRequest(req)) return res.status(400).json({ ok: false, message: errors.join(', ') });
         return renderError(res, errors.join(', '), isEdit ? `/movie/${req.params.id}/edit` : '/movie/new', 'Go back');
     }
 
     const movie = movieId && await moviesCollection.findOne({ _id: movieId });
-
     const theMovie = {
         title: req.body.movieTitle ? req.body.movieTitle.trim() : '',
         year: req.body.movieYear ? req.body.movieYear.trim() : '',
@@ -133,16 +147,21 @@ async function saveMovie(req, res) {
         duration: req.body.duration ? req.body.duration.trim() : '',
         director: req.body.director ? req.body.director.trim() : '',
         cast: req.body.cast ? req.body.cast.trim() : '',
-      frontpage: (req.files && req.files.length > 0) ? `/uploads/${req.files[0].filename}` : (movie ? movie.frontpage : '')
+        frontpage: (req.files && req.files.length > 0) ? `/uploads/${req.files[0].filename}` : (movie ? movie.frontpage : '')
     };
 
+    let targetMovieId = movieId;
     if (isEdit) {
         await moviesCollection.updateOne({ _id: movieId }, { $set: theMovie });
     } else {
-        await moviesCollection.insertOne({ ...theMovie, createdAt: new Date() });
+        const result = await moviesCollection.insertOne({ ...theMovie, createdAt: new Date() });
+        targetMovieId = result.insertedId;
     }
 
-    renderMessage(res, isEdit ? 'Movie updated' : 'Movie created', backUrl, 'Go back to movie page');
+    const redirectUrl = `/movie/${targetMovieId}`;
+    if (isAjaxRequest(req)) return res.json({ ok: true, redirectUrl });
+
+    renderMessage(res, isEdit ? 'Movie updated' : 'Movie created', redirectUrl, 'Go back to movie page');
 }
 
 
