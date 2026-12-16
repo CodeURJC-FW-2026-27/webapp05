@@ -12,8 +12,8 @@
 
                     <!--Add Review Form-->
                     <div class="card bg-light p-4">
-                        <h4 class="card-title mb-3">Add new movie </h4>
-                       <form action="{{action}}" method="post" enctype="multipart/form-data">
+                        <h4 class="card-title mb-3">{{#isEdit}}Edit Movie{{/isEdit}}{{^isEdit}}Add new movie{{/isEdit}}</h4>
+                        <form id="movie-form" action="{{action}}" method="post" enctype="multipart/form-data">
                             <div class="mb-3">
                                 <label for="movieTitle" class="form-label">Title</label>
                                 <input type="text" class="form-control" id="movieTitle" name="movieTitle" value="{{movie.title}}"
@@ -88,8 +88,13 @@
                                 <label for="image" class="form-label">Front Page</label>
                            <input type="file" class="form-control" id="frontpage" name="frontpage" accept="image/png, image/jpeg" />
                             </div>
-                            <button type="submit" class="btn btn-success"><i class="bi bi-check me-1"></i> Save</button>
-                            <a class="btn btne btn-danger" href="{{actionCancel}}"><i class="bi bi-arrow-bar-left me-1"></i> Cancel</a>
+                            <div class="d-flex align-items-center gap-2">
+                                <button id="movie-submit-btn" type="submit" class="btn btn-sucess"><i class="bi bi-check me-1"></i> Save</button>
+                                <a class="btn btn-danger" href="{{actionCancel}}"><i class="bi bi-arrow-bar-left me-1"></i> Cancel</a>
+                                <div id="movie-form-spinner" class="spinner-border spinner-border-sm text-success d-none" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </div>
                         </form>
                     </div>
                 </div>
@@ -99,4 +104,9 @@
 
         </div>
     </section>
+
+    {{> dialogs}}
+    <script src="/js/dialogs.js"></script>
+    <script src="/js/movie-form.js"></script>
+
     {{> footer}}
