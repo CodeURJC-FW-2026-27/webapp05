@@ -3,6 +3,7 @@ import { ObjectId } from 'mongodb';
 import { moviesCollection, reviewsCollection } from './database.js';
 import multer from 'multer';
 import path from 'path';
+import fs from 'fs/promises';
 
 const router = express.Router();
 export default router;
@@ -157,6 +158,9 @@ async function saveMovie(req, res) {
     let targetMovieId = movieId;
     if (isEdit) {
         await moviesCollection.updateOne({ _id: movieId }, { $set: theMovie });
+        if (movie?.frontpage && movie.frontpage !== theMovie.frontpage) {
+            await fs.unlink('.' + movie.frontpage).catch(() => {});
+        }
     } else {
         const result = await moviesCollection.insertOne({ ...theMovie, createdAt: new Date() });
         targetMovieId = result.insertedId;
@@ -190,21 +194,7 @@ router.get('/movie/:movieId/review/check-title', async (req, res) => {
     if (!movieId || !title) return res.json({ exists: false });
     res.json({ exists: await reviewTitleExists(movieId, title, parseId(req.query.id)) });
 });
-// Edit review form
-router.get('/movie/:movieId/review/:reviewId/edit', async (req, res) => {
-    const movie = await loadMovie(req, res);
-    if (!movie) return;
-    const review = await reviewsCollection.findOne({ _id: parseId(req.params.reviewId), movieId: movie._id });
-    if (!review) {
-        return renderError(res, 'Review not found', `/movie/${movie._id}`, 'Go back to movie page');
-    } 
-    res.render('review_form', { 
-        movie, 
-        review, 
-        ...buildRatingOptions(review.rating), 
-        action: `/movie/${movie._id}/review/${review._id}` 
-    });
-});
+
 // checks if is a AJAX request
 function isAjaxRequest(req) {
     return req.get('X-Requested-With') === 'XMLHttpRequest' ||
@@ -231,10 +221,7 @@ async function saveReview(req, res) {
             return renderError(res, 'Invalid review ID', `/movie/${movie._id}`, 'Go back to movie page');
         }
 
-        const backUrl = isEdit
-            ? `/movie/${movie._id}/review/${req.params.reviewId}/edit`
-            : `/movie/${movie._id}`;
-
+        const backUrl = `/movie/${movie._id}`;
         const errors = await validatereview(req.body, movie._id, reviewId);
         if (errors.length > 0) {
             if (isAjaxRequest(req)) {
@@ -361,13 +348,7 @@ res.status(400).render('error', { message, backUrl, backText });
 
 } 
 
-//Loads movie from database and renders error if not found
-async function loadMovie(req, res) {
-const movieId = parseId(req.params.movieId);
-const movie = movieId && await moviesCollection.findOne({ _id: movieId });
-if (!movie) renderError(res, 'Movie not found', '/', 'Go back to home');
-return movie;
-}
+
 
 //Validates review data and returns an array of error messages
 async function validatereview(data, movieId, reviewId) {
