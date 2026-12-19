@@ -10868,3 +10868,15 @@ color: rgb(255,255,255);
     justify-content: space-between !important;
     align-items: center !important;
   }
+.drop-zone {
+    border-style: dashed !important;
+}
+
+.drop-zone-active {
+    background-color: rgba(25, 135, 84, 0.15);
+    border-color: #198754 !important;
+}
+
+#image-preview {
+    max-height: 300px;
+}

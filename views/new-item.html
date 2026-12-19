@@ -84,18 +84,20 @@
                                 <div class="invalid-feedback"></div>
                             </div>
                             
-                            {{#hasImage}}
                             <div class="mb-3">
-                         <img class="card-img-top" src="{{movie.frontpage}}" alt="{{movie.title}}" />
+                                <label for="frontpage" class="form-label">Front Page</label>
+                                    <div id="image-drop-zone" class="drop-zone border border-2 rounded p-3 text-center">
+                            <div id="image-preview-box" class="mb-3 {{^hasImage}}d-none{{/hasImage}}">
+                                <img id="image-preview" class="img-fluid rounded" {{#hasImage}}src="{{movie.frontpage}}"{{/hasImage}} alt="Image preview" />
+                                <div class="mt-2">
+                                    <button type="button" id="remove-image-btn" class="btn btn-sm btn-outline-danger">Remove image</button>
+                                </div>
                             </div>
-                            {{/hasImage}}
-                            {{^hasImage}}
-                             <img class="card-img-top" src="/movie/{{movie._id}}/image" alt="{{movie.title}}" />
-                            {{/hasImage}}
-                            <div class="mb-3">
-                                <label for="image" class="form-label">Front Page</label>
-                           <input type="file" class="form-control" id="frontpage" name="frontpage" accept="image/png, image/jpeg" />
-                            </div>
+                            <p class="mb-2 text-muted">Drag an image here or choose a file</p>
+                            <input type="file" class="form-control" id="frontpage" name="frontpage" accept="image/png, image/jpeg" />
+                        </div>
+                        <input type="hidden" id="removeImage" name="removeImage" value="false" />
+                        </div>
                             <div class="d-flex align-items-center gap-2">
                                 <button id="movie-submit-btn" type="submit" class="btn btn-success"><i class="bi bi-check me-1"></i> Save</button>
                                 <a class="btn btn-danger" href="{{actionCancel}}"><i class="bi bi-arrow-bar-left me-1"></i> Cancel</a>

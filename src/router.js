@@ -151,7 +151,7 @@ async function saveMovie(req, res) {
         duration: req.body.duration ? req.body.duration.trim() : '',
         director: req.body.director ? req.body.director.trim() : '',
         cast: req.body.cast ? req.body.cast.trim() : '',
-        frontpage: (req.files && req.files.length > 0) ? `/uploads/${req.files[0].filename}` : (movie ? movie.frontpage : '')
+       frontpage: (req.files && req.files.length > 0) ? `/uploads/${req.files[0].filename}` : (req.body.removeImage === 'true' ? '' : (movie ? movie.frontpage : ''))
     };
 
     let targetMovieId = movieId;

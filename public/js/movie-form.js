@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!form) return;
 
     form.addEventListener('submit', saveMovieAjax);
-
+    setupImageField(form);
     // Real-time title validation (waits 300 ms after the user stops typing)
     let titleTimer;
     form.movieTitle.addEventListener('input', () => {
@@ -152,3 +152,49 @@ function validateMovieForm(form) {
     }
     return isValid;
   }
+  function setupImageField(form) {
+    const input = form.frontpage;
+    const dropZone = document.getElementById('image-drop-zone');
+    const previewBox = document.getElementById('image-preview-box');
+    const preview = document.getElementById('image-preview');
+
+    function showImage(file) {
+        if (!file || !file.type.startsWith('image/')) return;
+        if (preview.src.startsWith('blob:')) URL.revokeObjectURL(preview.src);
+        preview.src = URL.createObjectURL(file);
+        previewBox.classList.remove('d-none');
+        form.removeImage.value = 'false';
+    }
+
+    input.addEventListener('change', () => showImage(input.files[0]));
+
+    document.getElementById('remove-image-btn').addEventListener('click', () => {
+        input.value = '';
+        preview.removeAttribute('src');
+        previewBox.classList.add('d-none');
+        form.removeImage.value = 'true'; // tells the server to delete the stored image
+    });
+
+    ['dragenter', 'dragover'].forEach((eventName) => {
+        dropZone.addEventListener(eventName, (event) => {
+            event.preventDefault();
+            dropZone.classList.add('drop-zone-active');
+        });
+    });
+    ['dragleave', 'drop'].forEach((eventName) => {
+        dropZone.addEventListener(eventName, (event) => {
+            event.preventDefault();
+            dropZone.classList.remove('drop-zone-active');
+        });
+    });
+    dropZone.addEventListener('drop', (event) => {
+        const file = event.dataTransfer.files[0];
+        if (!file || !file.type.startsWith('image/')) return;
+        input.files = event.dataTransfer.files; // so the file is sent with the form
+        showImage(file);
+    });
+
+    // Dropping a file outside the zone must not open it in the browser
+    window.addEventListener('dragover', (event) => event.preventDefault());
+    window.addEventListener('drop', (event) => event.preventDefault());
+}
