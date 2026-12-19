@@ -3,13 +3,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!form) return;
 
     form.addEventListener('submit', saveMovieAjax);
+
+    // Real-time title validation (waits 300 ms after the user stops typing)
+    let titleTimer;
+    form.movieTitle.addEventListener('input', () => {
+        clearTimeout(titleTimer);
+        titleTimer = setTimeout(() => validateTitle(form), 300);
+    });
 });
 
 async function saveMovieAjax(event) {
     event.preventDefault();
 
     const form = event.currentTarget;
-    if (!validateMovieForm(form)) return;
+    const fieldsOk = validateMovieForm(form);
+    const titleOk = await validateTitle(form);
+    if (!fieldsOk || !titleOk) return;
     const submitBtn = document.getElementById('movie-submit-btn');
     const spinner = document.getElementById('movie-form-spinner');
     const formData = new FormData(form);
@@ -41,7 +50,34 @@ async function saveMovieAjax(event) {
     if (submitBtn) submitBtn.disabled = false;
        }
     }
+async function validateTitle(form) {
+    const field = form.movieTitle;
+    const title = field.value.trim();
+    let message = '';
 
+    if (!title) {
+        message = 'Title is mandatory (max 100 characters)';
+    } else if (title.length > 100) {
+        message = 'Title is too long (max 100 characters)';
+    } else if (!/^\p{Lu}/u.test(title)) {
+        message = 'Title must start with a capital letter';
+    } else {
+        try {
+            const params = new URLSearchParams({ title, id: form.dataset.movieId });
+            const response = await fetch(`/movie/check-title?${params}`);
+            const { exists } = await response.json();
+            // The user kept typing while waiting: this answer is outdated
+            if (field.value.trim() !== title) return false;
+            if (exists) message = 'A movie with this title already exists';
+        } catch (error) {
+            console.error(error); // the server validates again on submit
+        }
+    }
+
+    field.classList.toggle('is-invalid', Boolean(message));
+    field.closest('.mb-3').querySelector('.invalid-feedback').textContent = message;
+    return !message;
+}
 //Checks whether every character in a string is a digit(0-9)
 function areOnlyDigits(str) {
   if(!str) return false;
@@ -62,11 +98,7 @@ function validateMovieForm(form) {
     form.querySelectorAll('.invalid-feedback').forEach((el) => { el.textContent = ''; });
 
     const rules = [
-      {
-        name: 'movieTitle',
-        msg: 'Title is mandatory(max 100 characters)',
-        valid: (val) => val.length > 0 && val.length <= 100
-      },
+      
       {
         name: 'movieYear',
         msg: 'Introduce a valid date between 1888 and 2100 ',

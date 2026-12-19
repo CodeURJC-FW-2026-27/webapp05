@@ -101,7 +101,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
         return isValid;
     }
+    async function validateReviewTitleUnique(form, reviewId = "") {
+        const titleField = form.querySelector('[name="title"]');
+        const title = titleField.value.trim();
+        // Empty or too long titles were already reported by validateReviewForm
+        if (!title || title.length > 100) return true;
 
+        try {
+            const params = new URLSearchParams({ title, id: reviewId });
+            const response = await fetch(`/movie/${movieId}/review/check-title?${params}`);
+            const { exists } = await response.json();
+            return setFieldError(titleField, exists ? "A review with this title already exists." : "");
+        } catch (error) {
+            console.error(error); // the server validates again when saving
+            return true;
+        }
+    }
     async function sendAjaxRequest(url, method, payload = null) {
         const options = {
             method,
@@ -237,7 +252,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (createForm) {
         createForm.addEventListener("submit", async (event) => {
             event.preventDefault();
-            if (!validateReviewForm(createForm)) return;
+            const fieldsOk = validateReviewForm(createForm);
+            const titleOk = await validateReviewTitleUnique(createForm);
+            if (!fieldsOk || !titleOk) return;
 
             const formData = new FormData(createForm);
             const payload = {
@@ -301,7 +318,9 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!editForm) return;
             event.preventDefault();
 
-            if (!validateReviewForm(editForm)) return;
+            const fieldsOk = validateReviewForm(editForm);
+            const titleOk = await validateReviewTitleUnique(editForm, editForm.dataset.reviewId);
+            if (!fieldsOk || !titleOk) return;
 
             const item = editForm.closest(".review-item");
             const reviewId = item.dataset.reviewId;

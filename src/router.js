@@ -48,9 +48,8 @@ router.get('/', async (req, res) => {
 
 // Search bar
 router.get('/search', async (req, res) => {
-    const searchTerm = req.query.title || '';
-    const safeTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    await renderMovieList(req, res, { title: { $regex: safeTerm, $options: 'i' } });
+   const searchTerm = req.query.title || '';
+await renderMovieList(req, res, { title: { $regex: escapeRegex(searchTerm), $options: 'i' } });
 });
 
 // Filter by genre
@@ -68,6 +67,11 @@ router.get('/movie/new', (req, res) => {
         action: '/movie',
         actionCancel: '/'
     });
+});
+router.get('/movie/check-title', async (req, res) => {
+    const title = (req.query.title || '').trim();
+    const exists = await movieTitleExists(title, parseId(req.query.id));
+    res.json({ exists });
 });
 
 // Delete movie (Main Entity)
@@ -130,7 +134,7 @@ async function saveMovie(req, res) {
         return renderError(res, 'Invalid movie ID', '/', 'Return to main page');
     }
 
-    const errors = validateMovie(req.body);
+    const errors = await validateMovie(req.body, movieId);
     if (errors.length > 0) {
         if (isAjaxRequest(req)) return res.status(400).json({ ok: false, message: errors.join(', ') });
         return renderError(res, errors.join(', '), isEdit ? `/movie/${req.params.id}/edit` : '/movie/new', 'Go back');
@@ -179,7 +183,13 @@ router.get('/movie/:id', async (req, res) => {
         ...buildRatingOptions() 
     });   
 });
-
+// AJAX endpoint used by the review form to check a title before sending
+router.get('/movie/:movieId/review/check-title', async (req, res) => {
+    const movieId = parseId(req.params.movieId);
+    const title = (req.query.title || '').trim();
+    if (!movieId || !title) return res.json({ exists: false });
+    res.json({ exists: await reviewTitleExists(movieId, title, parseId(req.query.id)) });
+});
 // Edit review form
 router.get('/movie/:movieId/review/:reviewId/edit', async (req, res) => {
     const movie = await loadMovie(req, res);
@@ -323,6 +333,21 @@ router.post('/movie/:movieId/review/:reviewId/delete', async (req, res) => {
 });
 
 //helper functions
+function escapeRegex(text) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+async function movieTitleExists(title, excludedId) {
+    const filter = { title: { $regex: `^${escapeRegex(title)}$`, $options: 'i' } };
+    if (excludedId) filter._id = { $ne: excludedId };
+    return Boolean(await moviesCollection.findOne(filter));
+}
+async function reviewTitleExists(movieId, title, excludedId) {
+    const filter = { movieId, title };
+    if (excludedId) filter._id = { $ne: excludedId };
+    return Boolean(await reviewsCollection.findOne(filter));
+}
+
 function parseId(id) {
 return ObjectId.isValid(id) ? new ObjectId(id) : null;
 
@@ -353,16 +378,11 @@ const rating = Number(data.rating);
 const text = (data.text || '').trim();
 if (!author) errors.push('Author is required');
 if (!title){
-errors.push('Title is required');   
+errors.push('Title is required');
 } else if (title.length > 100) {
 errors.push('Title is too long (max 100 characters)');
-} else {
-const filter = {movieId, title}; 
-if(reviewId) filter._id = { $ne: reviewId };
-if(await reviewsCollection.findOne(filter)){
+} else if (await reviewTitleExists(movieId, title, reviewId)) {
 errors.push('Title must be unique for this movie');
-} 
-
 }
 if (!data.rating || !Number.isInteger(rating) || rating < 1 || rating > 5) {
 errors.push('Rating must be an integer between 1 and 5');
@@ -421,7 +441,7 @@ async function getReviewsForMovie(movieId){
 const list = await reviewsCollection.find({movieId}).toArray();
 return list.map(review => ({...review, stars: '★'.repeat(review.rating)}));
 } 
-function validateMovie(data) {
+async function validateMovie(data, movieId) {
     const errors = [];
     const title = (data.movieTitle || '').trim();
     const synopsis = (data.synopsis || '').trim();
@@ -430,9 +450,15 @@ function validateMovie(data) {
     const duration = Number(data.duration);
     const year = (data.movieYear || '').trim();
 
-    if (!title) errors.push('Title is required');
-    else if (title.length > 100) errors.push('Title is too long (max 100 characters)');
-
+    if (!title) {
+    errors.push('Title is required');
+} else if (title.length > 100) {
+    errors.push('Title is too long (max 100 characters)');
+} else if (!/^\p{Lu}/u.test(title)) {
+    errors.push('Title must start with a capital letter');
+} else if (await movieTitleExists(title, movieId)) {
+    errors.push('A movie with this title already exists');
+}
     if (!/^\d{4}-\d{2}-\d{2}$/.test(year) || isNaN(Date.parse(year))) {
         errors.push('Year must be a valid date');
     } else {
