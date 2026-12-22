@@ -283,7 +283,148 @@ Enlace: https://youtu.be/9UnqQoXmts4
      - Header  (https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/views/partials/header.html)
      - SecondaryPage (https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/startbootstrap-shop-homepage-gh-pages/secondarypage.html)
      - Index (https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/views/index.html)
-  
+
+ ## Práctica 3:
+
+### Instrucciones de ejecución
+
+#### Requisitos
+- Node.js 18 o superior (probado con v24.21.0)
+- npm (probado con v11.19.0)
+- MongoDB Server v8.0.30 en ejecución en `localhost:27017`
+- Git v2.43.0
+
+#### Dependencias (se instalan con `npm install`)
+- express 5.1.0
+- mongodb ^6.20.0
+- multer ^2.5.0
+- mustache-express 1.3.2
+- nodemon ^3.1.14 (solo desarrollo)
+
+### Pasos
+1. Clonar el repositorio:
+   ```bash
+   git clone https://github.com/CodeURJC-FW-2026-27/webapp05.git
+   cd webapp05
+   ```
+2. Instalar las dependencias:
+   ```bash
+   npm install
+   ```
+3. Comprobar que MongoDB está arrancado (en Linux: `sudo systemctl start mongod`).
+4. Arrancar la aplicación:
+   ```bash
+   npm start
+   ```
+5. Abrir en el navegador: http://localhost:3000
+
+Al arrancar, si no hay películas, la aplicación inserta en la base de datos `cinema` las películas y reseñas de ejemplo de `data/movies.json` y copia sus imágenes a `uploads`, carpeta que no se sube al repositorio.
+
+### Descripción de ficheros
+
+#### Servidor (`src/`)
+- `app.js`: configura Express, Mustache, los archivos estáticos y el procesado de formularios y JSON, carga los datos de ejemplo y arranca el servidor en el puerto 3000.
+- `router.js`: todas las rutas y validaciones de películas y reseñas, subida y borrado de imágenes, respuestas JSON para AJAX y comprobación de títulos duplicados.
+- `database.js` (nuevo): conexión a MongoDB y colecciones.
+- `load_data.js` (nuevo): inserta los datos de ejemplo si la base de datos está vacía.
+
+#### Cliente (`public/js/`)
+- `infinite_scroll.js` (nuevo): carga más películas al bajar en la página principal.
+- `movie-form.js` (nuevo): validación y envío con AJAX del formulario de película, y previsualización, borrado y arrastre de la imagen.
+- `reviews.js` (nuevo): creación, edición en la propia página y borrado de reseñas con AJAX.
+- `delete-item.js` (nuevo): borrado de una película con confirmación.
+- `dialogs.js` (nuevo): cuadros de diálogo de error y confirmación.
+- `scripts.js`: script de la plantilla Bootstrap (movido a `public/js/`).
+
+#### Vistas (`views/`)
+- `index.html`: listado de películas con scroll infinito.
+- `new-item.html`: formulario para crear y editar películas, con zona para la imagen.
+- `secondarypage.html`: detalle de una película, sus reseñas y el formulario de reseña.
+- `message.html`: página de confirmación para peticiones sin AJAX.
+- `error.html`: página de error con mensaje y botón para volver.
+- Se ha eliminado `review_form.html`: las reseñas se editan en el detalle.
+
+#### Partials (`views/partials/`)
+- `header.html`: cabecera, barra de navegación y título.
+- `footer.html`: pie de página y scripts comunes.
+- `movie_cards.html` (nuevo): tarjetas de película que usa el scroll infinito.
+- `dialogs.html` (nuevo): cuadros de diálogo de Bootstrap.
+
+#### Otros
+- `data/`: películas, reseñas e imágenes de ejemplo.
+- `public/css/styles.css`: estilos.
+- `.gitignore`: excluye `node_modules` y `uploads`.
+
+### Video demostración
+Enlace: [(https://youtu.be/tD31goHvtH8)]
+
+### Participación de los miembros:
+
+- Mario Gastelut Chorro:
+  1. Tareas realizadas:
+     - Adaptación de las reseñas a AJAX (crear, editar y borrar)
+     - Edición de reseñas en la página de detalle
+     - Cambios en el router y en app.js para responder a peticiones AJAX
+  2. Commits más significativos:
+     - Modificaciones para AJAX en app.js y router.js: [`9f9e417`](https://github.com/CodeURJC-FW-2026-27/webapp05/commit/9f9e417c54cbb2c1955e17a83893944c2c6ab1e5)
+     - Creación del script de reviews: [`123f167`](https://github.com/CodeURJC-FW-2026-27/webapp05/commit/123f167a753ffafed1c58da6368267ffcf5f761b)
+     - Adaptación de la página de detalle a reseñas con AJAX: [`05e81a5`](https://github.com/CodeURJC-FW-2026-27/webapp05/commit/05e81a5e568eb381100f7c296f004038f814419b)
+  3. Ficheros en los que se ha participado:
+     - [`public/js/reviews.js`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/public/js/reviews.js)
+     - [`src/router.js`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/src/router.js)
+     - [`views/secondarypage.html`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/views/secondarypage.html)
+     - [`src/app.js`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/src/app.js)
+
+- Marcos Calero Pelayo:
+  1. Tareas realizadas:
+     - Validación de títulos duplicados de películas y reseñas
+     - Arrastrar, previsualizar y eliminar imágenes en el formulario
+     - Borrado de imágenes en el servidor
+  2. Commits más significativos:
+     - Evitar películas y reseñas de nombre duplicado: [`ca6cff9`](https://github.com/CodeURJC-FW-2026-27/webapp05/commit/ca6cff96331bd023b94779a912f87a927e0c1759)
+     - Arrastrar, previsualizar y borrar imágenes: [`d96ea7e`](https://github.com/CodeURJC-FW-2026-27/webapp05/commit/d96ea7e0d9995dc1cc7182e5ce9a4a28e63c2a6d)
+     - Cambios en el borrado de imágenes: [`a86fe45`](https://github.com/CodeURJC-FW-2026-27/webapp05/commit/a86fe45aa910bf5ee772162376b44323c6f6851e)
+  3. Ficheros en los que se ha participado:
+     - [`public/js/movie-form.js`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/public/js/movie-form.js)
+     - [`src/router.js`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/src/router.js)
+     - [`views/new-item.html`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/views/new-item.html)
+     - [`public/js/reviews.js`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/public/js/reviews.js)
+     - [`public/css/styles.css`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/public/css/styles.css)
+
+- Samuel Nieto Bautista:
+  1. Tareas realizadas:
+     - Scroll infinito en la página principal
+     - Ampliación de las películas de ejemplo
+     - Separación de la conexión y la carga de datos en ficheros propios
+  2. Commits más significativos:
+     - Scroll infinito: [`633f2e5`](https://github.com/CodeURJC-FW-2026-27/webapp05/commit/633f2e592d328e6877d5231eee9396c2f5263c4f)
+     - Adición de nuevas películas: [`857a99f`](https://github.com/CodeURJC-FW-2026-27/webapp05/commit/857a99f54d5d45f470bc772f657950bd60831b9b)
+     - Corrección de la práctica 2 (datos): [`60d6716`](https://github.com/CodeURJC-FW-2026-27/webapp05/commit/60d6716ac73abcd59298d7b7ac267669d566c38b)
+     - Arreglo de un detalle de CSS: [`c9b603c`](https://github.com/CodeURJC-FW-2026-27/webapp05/commit/c9b603ca8de57653a92bf7e20bfa5f0957c07854)
+  3. Ficheros en los que se ha participado:
+     - [`data/movies.json`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/data/movies.json)
+     - [`views/index.html`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/views/index.html)
+     - [`public/js/infinite_scroll.js`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/public/js/infinite_scroll.js)
+     - [`src/router.js`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/src/router.js)
+     - [`src/load_data.js`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/src/load_data.js)
+
+- Alejandro Bodas Navidad:
+  1. Tareas realizadas:
+     - Borrado de películas con AJAX y confirmación
+     - Cuadros de diálogo de Bootstrap
+     - Edición de películas y validación del formulario en el cliente
+  2. Commits más significativos:
+     - Creación de archivos e implementación para borrar: [`508c061`](https://github.com/CodeURJC-FW-2026-27/webapp05/commit/508c061c246da220bbf8c8624c456f22271043d8)
+     - Creación e implementación para editar: [`ac1318b`](https://github.com/CodeURJC-FW-2026-27/webapp05/commit/ac1318ba94d4c1b97865be340bb9c322dd90ea82)
+     - Correcciones en editar: [`7a2f493`](https://github.com/CodeURJC-FW-2026-27/webapp05/commit/7a2f4931e49869ae13ed5dba2c668e4c47f98c9e)
+     - Adaptación del router para borrar y editar: [`841bae9`](https://github.com/CodeURJC-FW-2026-27/webapp05/commit/841bae9ec779bb5da9e1650c6ab227f95f456801)
+     - Últimos cambios en botones: [`68605e2`](https://github.com/CodeURJC-FW-2026-27/webapp05/commit/68605e2d0c84a1a24785f0753e270e272fd9e602)
+  3. Ficheros en los que se ha participado:
+     - [`public/js/movie-form.js`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/public/js/movie-form.js)
+     - [`public/js/dialogs.js`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/public/js/dialogs.js)
+     - [`public/js/delete-item.js`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/public/js/delete-item.js)
+     - [`views/partials/dialogs.html`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/views/partials/dialogs.html)
+     - [`src/router.js`](https://github.com/CodeURJC-FW-2026-27/webapp05/blob/main/src/router.js)
 
 
 
